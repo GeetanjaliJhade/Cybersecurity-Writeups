@@ -42,33 +42,30 @@ I terminated the machine and then checked again and now ports were opened. So I 
 
 ![open](../POCs/openconnjpgchat.png)
 
-I crafted a reverse shell payload and submitted it through the chat application.
-
 **Vulnerability:** OS Command Injection
 
-![payload](../POCs/
+I started a Netcat listener on port 8888.
 
-I had already started a Netcat listener on port 8888, but initially, no connection appeared.
+![listener](../POCs/Listenerjpgchat.png)
 
-[Insert screenshot of the listener waiting for a connection here.]
+I crafted a reverse shell payload and submitted it through the chat application.
 
-After checking the payload, I realised I had entered the target machine's IP instead of my Kali machine's IP.
+![payload](../POCs/finncjpgchat.png)
 
-[Insert screenshot showing the incorrect IP here.]
+The reverse shell connected successfully.
 
-I corrected the IP address and submitted the payload again.
-
-[Insert screenshot showing the corrected payload here.]
-
-This time, the reverse shell connected successfully.
-
+![shell](gotshelljpgchat.png)
 
 
 ## 3. Shell Stabilisation
 
 The initial reverse shell provided a basic Netcat connection. I stabilised it using Python's PTY module and terminal settings to get a more functional interactive shell.
 
-[Insert shell stabilisation screenshots here, in the same order as the Medium walkthrough.]
+![stab](../POCs/Stabshelljpgchat.png)
+
+Enter `CTRL+Z` to make it run in background then:
+
+![stabpart2](../POCs/sts2jpgchar.png)
 
 ## 4. User Flag
 
@@ -76,30 +73,27 @@ After gaining access as `wes`, I enumerated the system and retrieved the user fl
 
 `/home/wes/user.txt`
 
-[Insert user flag screenshot here.]
+![userflag](../POCs/userjpgchat.png)
+
 
 ## 5. Privilege Escalation — Python Module Hijacking
 
 I checked the user's sudo permissions using:
 
-```bash
-sudo -l
-```
+![sudol](../POCs/sudoljpgchat.png)
 
 The output revealed two important details:
 
 - The user could execute `/opt/development/test_module.py` as root without a password.
 - `PYTHONPATH` was preserved through the sudo configuration.
 
-[Insert sudo permissions screenshot here.]
-
 The permitted Python script imported a module named `compare`.
 
-[Insert test_module.py screenshot here.]
+![cat](../POCs/catmodulejpgchat.png)
 
 Python uses `PYTHONPATH` to determine additional directories to search when importing modules. Since I could create files in `/tmp`, I created my own `compare.py` module there.
 
-[Insert directory permissions and custom module screenshots here.]
+![mal](../POCs/malmodjpgchat.png)
 
 The module used `os.execl()` to launch:
 
@@ -111,15 +105,11 @@ Bash's privileged mode helps preserve elevated privileges.
 
 I then executed the permitted Python script with `PYTHONPATH` pointing to `/tmp`.
 
-```bash
-sudo PYTHONPATH=/tmp /usr/bin/python3 /opt/development/test_module.py
-```
-
-
+![pythonpath](../POCs/PYTHONPATHjpgchat.png)
 
 This caused Python to load my custom module, allowing me to obtain a root shell.
 
-[Insert root shell screenshot here.]
+![root](../POCs/rootaccessjpgchat.png)
 
 ## 6. Root Flag
 
@@ -127,7 +117,7 @@ After obtaining root access, I retrieved the root flag from:
 
 `/root/root.txt`
 
-[Insert root flag screenshot here.]
+![rootflag](../POCs/rootflagjggchat.png)
 
 ---
 
