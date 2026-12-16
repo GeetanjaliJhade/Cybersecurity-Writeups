@@ -93,6 +93,7 @@ The permitted Python script imported a module named `compare`.
 
 Python uses `PYTHONPATH` to determine additional directories to search when importing modules. Since I could create files in `/tmp`, I created my own `compare.py` module there.
 
+![permissions](../POCs/permmodulejpgchat.png)
 ![mal](../POCs/malmodjpgchat.png)
 
 The module used `os.execl()` to launch:
