@@ -11,39 +11,74 @@
 
 ## Overview
 
-JPGChat is a Linux-based CTF challenge involving a vulnerable chat application. The objective is to gain initial access through an OS command injection vulnerability and escalate privileges to obtain root access.
+JPGChat is TryHackMe CTF Challange that involves exploiting a vulnerable chat application to gain initial access and escalating privileges to obtain root access.
 
+![Banner](../POCs/BannerJPGChat.png)
 ## Enumeration
 
 An Nmap scan revealed two open ports:
 
-![nmap scan](TryHackMe/POCs/JPGChatnmap.png)
+![nmap scan](../POCs/JPGChatnmap.png)
 
 Connecting to port 3000 using Netcat revealed a message pointing towards the application's source code on GitHub.
 
+![nc](../POCs/FirstncJPGChat.png)
+
 After locating and examining the source code, I identified a vulnerable function that passed user-controlled input directly into `os.system()`.
 
-## Initial Access — OS Command Injection
+![source_code](../POCs/scjpgchat.png)
 
-The application used user input inside a shell command without proper sanitisation.
+The application used `os.system()` to execute shell commands containing user-controlled input.
 
-This allowed additional commands to be injected through the report submission functionality.
+Since the input was not properly sanitised, it was possible to inject additional commands through the report submission functionality.
 
-I exploited this vulnerability to execute a reverse shell payload and obtain a shell as the user `wes`.
+## 2. Initial Access
+
+I tried again to connect through Netcat but it refused, turns out the ports were closed suddenly.
+
+![closedconn](../POCs/closedconnjpgchat.png)
+
+I terminated the machine and then checked again and now ports were opened. So I continued from here.
+
+![open](../POCs/openconnjpgchat.png)
+
+I crafted a reverse shell payload and submitted it through the chat application.
 
 **Vulnerability:** OS Command Injection
 
-## Shell Stabilisation
+![payload](../POCs/
+
+I had already started a Netcat listener on port 8888, but initially, no connection appeared.
+
+[Insert screenshot of the listener waiting for a connection here.]
+
+After checking the payload, I realised I had entered the target machine's IP instead of my Kali machine's IP.
+
+[Insert screenshot showing the incorrect IP here.]
+
+I corrected the IP address and submitted the payload again.
+
+[Insert screenshot showing the corrected payload here.]
+
+This time, the reverse shell connected successfully.
+
+
+
+## 3. Shell Stabilisation
 
 The initial reverse shell provided a basic Netcat connection. I stabilised it using Python's PTY module and terminal settings to get a more functional interactive shell.
 
-## User Flag
+[Insert shell stabilisation screenshots here, in the same order as the Medium walkthrough.]
+
+## 4. User Flag
 
 After gaining access as `wes`, I enumerated the system and retrieved the user flag from:
 
 `/home/wes/user.txt`
 
-## Privilege Escalation — Python Module Hijacking
+[Insert user flag screenshot here.]
+
+## 5. Privilege Escalation — Python Module Hijacking
 
 I checked the user's sudo permissions using:
 
@@ -56,11 +91,15 @@ The output revealed two important details:
 - The user could execute `/opt/development/test_module.py` as root without a password.
 - `PYTHONPATH` was preserved through the sudo configuration.
 
+[Insert sudo permissions screenshot here.]
+
 The permitted Python script imported a module named `compare`.
 
-Since I could create files in `/tmp`, I created a malicious `compare.py` module there.
+[Insert test_module.py screenshot here.]
 
-By setting `PYTHONPATH=/tmp`, I made Python load my module when executing the permitted script.
+Python uses `PYTHONPATH` to determine additional directories to search when importing modules. Since I could create files in `/tmp`, I created my own `compare.py` module there.
+
+[Insert directory permissions and custom module screenshots here.]
 
 The module used `os.execl()` to launch:
 
@@ -68,29 +107,41 @@ The module used `os.execl()` to launch:
 /bin/bash -p
 ```
 
-This allowed me to obtain a root shell.
+Bash's privileged mode helps preserve elevated privileges.
 
-**Vulnerability:** Python Module Hijacking through an insecure `PYTHONPATH` configuration and sudo permissions.
+I then executed the permitted Python script with `PYTHONPATH` pointing to `/tmp`.
 
-## Root Flag
+```bash
+sudo PYTHONPATH=/tmp /usr/bin/python3 /opt/development/test_module.py
+```
+
+
+
+This caused Python to load my custom module, allowing me to obtain a root shell.
+
+[Insert root shell screenshot here.]
+
+## 6. Root Flag
 
 After obtaining root access, I retrieved the root flag from:
 
 `/root/root.txt`
 
+[Insert root flag screenshot here.]
+
 ---
 
 ## Vulnerabilities Identified
 
-| Vulnerability | Impact |
-|---|---|
-| OS Command Injection | Initial access as `wes` |
-| Python Module Hijacking | Privilege escalation to root |
+| Vulnerability               | Impact                                          |
+| --------------------------- | ----------------------------------------------- |
+| OS Command Injection        | Initial access as `wes`                         |
+| Python Module Hijacking     | Privilege escalation to root                    |
 | Insecure sudo configuration | Allowed privileged execution of a Python script |
 
 ## Key Takeaways
 
-- Always inspect application source code when it is available.
+- Inspect application source code when it is available.
 - Never pass unsanitised user input directly to shell commands.
 - Review sudo permissions carefully.
 - Understand how Python resolves imported modules.
