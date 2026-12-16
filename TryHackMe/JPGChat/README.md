@@ -117,7 +117,7 @@ After obtaining root access, I retrieved the root flag from:
 
 `/root/root.txt`
 
-![rootflag](../POCs/rootflagjggchat.png)
+![rootflag](../POCs/rootflagjpgchat.png)
 
 ---
 
