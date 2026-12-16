@@ -42,8 +42,6 @@ I terminated the machine and then checked again and now ports were opened. So I 
 
 ![open](../POCs/openconnjpgchat.png)
 
-**Vulnerability:** OS Command Injection
-
 I started a Netcat listener on port 8888.
 
 ![listener](../POCs/Listenerjpgchat.png)
@@ -54,8 +52,9 @@ I crafted a reverse shell payload and submitted it through the chat application.
 
 The reverse shell connected successfully.
 
-![shell](gotshelljpgchat.png)
+![shell](../POCs/gotshelljpgchat.png)
 
+**Vulnerability:** OS Command Injection 
 
 ## 3. Shell Stabilisation
 
